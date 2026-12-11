@@ -6,12 +6,21 @@
 //
 
 import UIKit
+//Dummy controller
 
 class ViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Do any additional setup after loading the view.
+        Task {
+            do {
+                let apiService = APIService()
+                let posts = try await apiService.fetchPosts()
+                print("Posts count : ", posts.count)
+            }catch {
+                print("Something went wrong \(error)")
+            }
+        }
     }
 
 

@@ -15,11 +15,11 @@
       "kind": "folder",
       "path": "SocialFeedApp",
       "target-membership": [
-        "SocialFeedApp",
+        "SocialFeed-iOS",
       ],
       "membership-exceptions": [
         {
-          "target": "SocialFeedApp",
+          "target": "SocialFeed-iOS",
           "exclusions": [
             "Info.plist",
           ],
@@ -29,15 +29,15 @@
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/SocialFeedApp.app", "id": "B3F439F830B21EB20057C89D", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/SocialFeed-iOS.app", "id": "B3F439F830B21EB20057C89D", "type": "wrapper.application", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "SocialFeedApp",
+      "name": "SocialFeed-iOS",
       "id": "B3F439F730B21EB20057C89D",
-      "product": "Products/SocialFeedApp.app",
+      "product": "Products/SocialFeed-iOS.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
