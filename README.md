@@ -48,7 +48,7 @@ A modern, high-performance iOS social feed application built with a **hybrid UIK
 ### Run Locally
 1. Clone the repository:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/RebeccaCurties/SocialFeed-iOS.git
    ```
 2. Open `SocialFeed.xcodeproj` (or `.xcworkspace`) in Xcode.
 3. Select an iOS Simulator (e.g., iPhone 16) and press **`Cmd + R`** to build and run.
