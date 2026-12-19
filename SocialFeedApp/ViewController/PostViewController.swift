@@ -8,25 +8,37 @@
 import UIKit
 
 class PostViewController: UIViewController {
-    private let viewModel = PostViewModel()
+    private let viewModel: PostViewModel
     private let tableView = UITableView()
     private let activityIndicator = UIActivityIndicatorView(style: .large)
     private var postsTask: Task<Void, Never>?
     
+    init(viewModel: PostViewModel) {
+        self.viewModel = viewModel
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Social Feed"
-        
-        setUpUI()
-        fetchPosts()
+        commonInit()
     }
-    
+        
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         postsTask?.cancel()
         postsTask = nil
     }
     
+    private func commonInit() {
+        setUpUI()
+        fetchPosts()
+    }
+
     private func setUpUI() {
         view.backgroundColor = .systemBackground
         
@@ -44,13 +56,12 @@ class PostViewController: UIViewController {
     private func fetchPosts() {
         activityIndicator.startAnimating()
         
-        postsTask = Task {
-            await viewModel.fetchPosts()
+        postsTask = Task { [weak self] in
+            guard let self else {return}
+            await viewModel.loadFeed()
+            guard !Task.isCancelled else {return}
             activityIndicator.stopAnimating()
-
-            if Task.isCancelled {
-                return
-            }
+            
             if let error = viewModel.errorMessage {
                 showError(error)
             }else {

@@ -8,7 +8,11 @@
 import SwiftUI
 
 struct PostListView: View {
-    @StateObject private var viewModel = PostViewModel()
+    @StateObject private var viewModel: PostViewModel
+    
+    init(viewModel: PostViewModel){
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
     
     var body: some View {
         NavigationView {
@@ -34,11 +38,11 @@ struct PostListView: View {
             .navigationTitle("Social Feed")
         }
         .task {
-            await viewModel.fetchPosts()
+            await viewModel.loadFeed()
         }
     }
 }
 
 #Preview {
-    PostListView()
+    DependencyContainer().makePostListView()
 }

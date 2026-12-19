@@ -8,36 +8,33 @@
 import Foundation
 
 struct APIService {
+    
+    private let networkClient: NetworkClient
+    private let baseURL = "https://jsonplaceholder.typicode.com"
+    
+    init(networkClient: NetworkClient = NetworkClient()) {
+        self.networkClient = networkClient
+    }
+    
     func fetchPosts() async throws -> [Post]{
-        let url = URL(string: "https://jsonplaceholder.typicode.com/posts")!
-        let (data, response) = try await URLSession.shared.data(from: url)
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else{
-            throw URLError(.badServerResponse)
-        }
-        let posts = try JSONDecoder().decode([Post].self, from: data)
-        print("Returned posts: \(posts.count)")
-        return posts
+        let url = try makeURL(path: "posts")
+        return try await networkClient.get(url, as: [Post].self)
     }
     
     func fetchUsers() async throws -> [User] {
-        let url = URL(string: "https://jsonplaceholder.typicode.com/users")!
-        let (data, response) = try await URLSession.shared.data(from: url)
-        guard let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) else {
-            throw URLError(.badServerResponse)
-        }
-        let users = try JSONDecoder().decode([User].self, from: data)
-        print("Users count : \(users.count)")
-        return users
+        let url = try makeURL(path: "users")
+        return try await networkClient.get(url, as: [User].self)
     }
     
     func fetchComments(_ postID: Int) async throws -> [Comment] {
-        let url = URL(string: "https://jsonplaceholder.typicode.com/posts/\(postID)/comments")!
-        let (data, response) = try await URLSession.shared.data(from: url)
-        guard let httpResponse = response as? HTTPURLResponse, (200...209).contains(httpResponse.statusCode) else {
-            throw URLError(.badServerResponse)
+        let url = try makeURL(path: "posts/\(postID)/comments")
+        return try await networkClient.get(url, as: [Comment].self)
+    }
+    
+    private func makeURL(path: String) throws -> URL {
+        guard let url = URL(string: "\(baseURL)/\(path)") else{
+            throw NetworkError.invalidResponse
         }
-        let comments = try JSONDecoder().decode([Comment].self, from: data)
-        print("Comments for \(postID): ", comments.count)
-        return comments
+        return url
     }
 }
