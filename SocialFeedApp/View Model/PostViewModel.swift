@@ -11,7 +11,7 @@ import Combine
 @MainActor
 final class PostViewModel: ObservableObject {
    
-    private let apiService = APIService()
+    private let fetchFeedUseCase: FetchFeedUseCase
     
     @Published private(set) var posts: [Post] = []
     @Published private(set) var users: [User] = []
@@ -19,48 +19,25 @@ final class PostViewModel: ObservableObject {
     @Published private(set) var isLoading: Bool = false
     @Published private(set) var errorMessage: String?
     
-    func fetchPosts() async {
-        isLoading = true
-        errorMessage = nil
-        do {
-            posts = try await apiService.fetchPosts()
-        }catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
+    init(fetchFeedUseCase: FetchFeedUseCase) {
+        self.fetchFeedUseCase = fetchFeedUseCase
     }
     
-    func loadDashboard() async {
+    func loadFeed() async {
         isLoading = true
         errorMessage = nil
+        defer {
+            isLoading = false
+        }
         
         do {
-            async let fetchedPosts = apiService.fetchPosts()
-            async let fetchedUsers = apiService.fetchUsers()
+            let feedData = try await fetchFeedUseCase.execute()
+            posts = feedData.posts
+            users = feedData.users
+        }catch is CancellationError {
             
-            let (posts, users) = try await (fetchedPosts, fetchedUsers)
-            print("Loading dashboard : post ", posts.count)
-            print("Loading dashboard: users ", users.count)
-            self.posts = posts
-            self.users = users
-        }catch {
+        }catch{
             errorMessage = error.localizedDescription
-        }
-        isLoading = false
-    }
-    
-    func fetchCommentsForPosts(postIDs: [Int]) async throws -> [[Comment]] {
-        return try await withThrowingTaskGroup(of: [Comment].self) { group in
-            for postID in postIDs {
-                group.addTask {
-                    try await self.apiService.fetchComments(postID)
-                }
-            }
-            var allComments: [[Comment]] = []
-            for try await comments in group {
-                allComments.append(comments)
-            }
-            return allComments
         }
     }
 }
